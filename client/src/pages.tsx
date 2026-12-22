@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { Camera, Navigation, ClipboardList } from 'lucide-react';
+import { Camera, Navigation, ClipboardList, FileText, Activity, CheckCircle2, Clock3 } from 'lucide-react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { api, get, errMsg, coords, useMeta, type User } from './api';
@@ -109,14 +109,16 @@ export function Overview({ user, onReport }: { user: User; onReport: () => void 
       <div className="metrics">
         {(
           [
-            ['met_total', 'totalReports', '📋'],
-            ['met_active', 'active', '⚡'],
-            ['met_resolved', 'resolved', '✓'],
-            ['met_pending', 'pending', '◷'],
+            ['met_total', 'totalReports', FileText],
+            ['met_active', 'active', Activity],
+            ['met_resolved', 'resolved', CheckCircle2],
+            ['met_pending', 'pending', Clock3],
           ] as const
-        ).map(([key, field, icon]) => (
+        ).map(([key, field, Icon]) => (
           <div className="metric" key={field}>
-            <span className="symbol">{icon}</span>
+            <span className="symbol">
+              <Icon size={22} />
+            </span>
             <small>{t(key)}</small>
             <strong>{q.data?.[field] ?? '—'}</strong>
           </div>

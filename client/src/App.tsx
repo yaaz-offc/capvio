@@ -13,15 +13,19 @@ import {
   BarChart3,
   CheckCircle,
   LogOut,
+  FileText,
+  PhoneCall,
+  BadgeCheck,
+  ListChecks,
 } from 'lucide-react';
 import { api, useMe, useMeta, type User } from './api';
 import { useLang, languages, label, roleKey } from './i18n';
 import { Overview, ReportForm, MyReports, IssueMap, Notifications, Admin, Tasks, Analytics, TrackBox } from './pages';
 
-export function LangSwitch({ dark = false }: { dark?: boolean }) {
+export function LangSwitch() {
   const { lang, setLang, t } = useLang();
   return (
-    <div className={`lang-switch ${dark ? 'lang-dark' : ''}`} role="group" aria-label={t('langLabel')}>
+    <div className="lang-switch" role="group" aria-label={t('langLabel')}>
       {languages.map((l) => (
         <button key={l.code} type="button" className={lang === l.code ? 'active' : ''} onClick={() => setLang(l.code)}>
           {l.label}
@@ -31,50 +35,145 @@ export function LangSwitch({ dark = false }: { dark?: boolean }) {
   );
 }
 
+function Brand() {
+  const { t } = useLang();
+  return (
+    <Link to="/" className="site-brand" style={{ textDecoration: 'none' }}>
+      <span className="emblem">
+        <ShieldCheck size={28} />
+      </span>
+      <span>
+        <span className="site-name">Capvio</span>
+        <small>{t('portalName')}</small>
+      </span>
+    </Link>
+  );
+}
+
 function Landing() {
   const { t } = useLang();
   return (
     <div className="landing">
-      <div className="lang-corner">
-        <LangSwitch dark />
-      </div>
-      <div className="hero">
-        <div className="logo">◉ CAPVIO</div>
-        <span className="eyebrow">{t('landBadge')}</span>
-        <h1>
-          {t('landTitle1')}
-          <br />
-          {t('landTitle2')}
-        </h1>
-        <p>{t('landSub')}</p>
-        <div className="row wrap">
-          <Link className="btn" to="/register">
-            {t('landStart')} →
-          </Link>
-          <Link className="btn secondary" to="/login">
-            {t('landSignIn')}
-          </Link>
-        </div>
-        <TrackBox />
-        <div className="helplines">
-          <span>{t('helplineTitle')}</span>
-          <span>{t('hl_emergency')}</span>
-          <span>{t('hl_police')}</span>
-          <span>{t('hl_fire')}</span>
-          <span>{t('hl_ambulance')}</span>
-          <span>{t('hl_women')}</span>
-          <span>{t('hl_child')}</span>
+      <div className="gov-bar">
+        <div className="gov-bar-inner">
+          <span className="gov-tag">{t('landBadge')}</span>
+          <span className="gov-bar-text">{t('govLine')}</span>
+          <LangSwitch />
         </div>
       </div>
-      <div className="showcase">
-        <div className="giant">C</div>
-        <div className="floating">
-          📋 {t('landCard1')}
-          <br />
-          📷 {t('landCard2')}
-          <br />✓ {t('landCard3')}
+      <div className="tricolor" />
+      <header className="site-head">
+        <div className="site-head-inner">
+          <Brand />
+          <nav className="site-nav">
+            <Link className="ghost" to="/login">
+              {t('landSignIn')}
+            </Link>
+            <Link className="btn saffron" to="/register">
+              {t('landStart')}
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      <section className="hero">
+        <div className="hero-inner">
+          <div className="hero-copy">
+            <span className="eyebrow">{t('landBadge')}</span>
+            <h1>
+              {t('landTitle1')}
+              <br />
+              {t('landTitle2')}
+            </h1>
+            <p>{t('landSub')}</p>
+            <div className="hero-actions">
+              <Link className="btn saffron" to="/register">
+                {t('landStart')} →
+              </Link>
+              <Link className="btn secondary" to="/login">
+                {t('landSignIn')}
+              </Link>
+            </div>
+            <ul className="hero-points">
+              <li>
+                <FileText size={17} /> {t('landCard1')}
+              </li>
+              <li>
+                <ListChecks size={17} /> {t('landCard2')}
+              </li>
+              <li>
+                <BadgeCheck size={17} /> {t('landCard3')}
+              </li>
+            </ul>
+          </div>
+          <TrackBox />
+        </div>
+      </section>
+
+      <section className="steps-section">
+        <div className="section-inner">
+          <div className="section-title">
+            <h2>{t('howTitle')}</h2>
+          </div>
+          <div className="steps-grid">
+            <div className="step-card">
+              <div className="step-num">1</div>
+              <h3>{t('how1T')}</h3>
+              <p>{t('how1S')}</p>
+            </div>
+            <div className="step-card">
+              <div className="step-num">2</div>
+              <h3>{t('how2T')}</h3>
+              <p>{t('how2S')}</p>
+            </div>
+            <div className="step-card">
+              <div className="step-num">3</div>
+              <h3>{t('how3T')}</h3>
+              <p>{t('how3S')}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="helpline-band">
+        <div className="section-inner">
+          <h3>
+            <PhoneCall size={17} /> {t('helplineTitle')}
+          </h3>
+          <div className="helplines">
+            <span>{t('hl_emergency')}</span>
+            <span>{t('hl_police')}</span>
+            <span>{t('hl_fire')}</span>
+            <span>{t('hl_ambulance')}</span>
+            <span>{t('hl_women')}</span>
+            <span>{t('hl_child')}</span>
+          </div>
         </div>
       </div>
+
+      <footer className="site-foot">
+        <div className="site-foot-inner">
+          <b>Capvio</b>
+          <p>{t('footerNote')}</p>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+function AuthLayout({ children }: { children: React.ReactNode }) {
+  const { t } = useLang();
+  return (
+    <div className="auth">
+      <div className="auth-head">
+        <div className="auth-head-inner">
+          <Brand />
+          <LangSwitch />
+        </div>
+      </div>
+      <div className="tricolor" />
+      <div className="auth-body">{children}</div>
+      <p className="auth-foot">{t('footerNote')}</p>
     </div>
   );
 }
@@ -100,11 +199,8 @@ function Login() {
     }
   }
   return (
-    <div className="auth">
-      <div className="lang-corner">
-        <LangSwitch dark />
-      </div>
-      <form className="panel narrow" onSubmit={submit}>
+    <AuthLayout>
+      <form className="auth-card" onSubmit={submit}>
         <h1>{t('loginTitle')}</h1>
         <p>{t('loginSub')}</p>
         <input
@@ -112,6 +208,7 @@ function Login() {
           inputMode="text"
           autoComplete="username"
           placeholder={t('loginId')}
+          aria-label={t('loginId')}
           value={identifier}
           onChange={(e) => setIdentifier(e.target.value)}
           required
@@ -120,6 +217,7 @@ function Login() {
           type="password"
           autoComplete="current-password"
           placeholder={t('password')}
+          aria-label={t('password')}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
@@ -130,7 +228,7 @@ function Login() {
         <p className="danger">{error}</p>
         <Link to="/register">{t('noAccount')}</Link>
       </form>
-    </div>
+    </AuthLayout>
   );
 }
 
@@ -159,22 +257,20 @@ function Register() {
     }
   }
   return (
-    <div className="auth">
-      <div className="lang-corner">
-        <LangSwitch dark />
-      </div>
-      <form className="panel narrow" onSubmit={submit}>
+    <AuthLayout>
+      <form className="auth-card" onSubmit={submit}>
         <h1>{t('regTitle')}</h1>
         <p>{t('regSub')}</p>
-        <input placeholder={t('name')} value={name} onChange={(e) => setName(e.target.value)} minLength={2} required />
+        <input placeholder={t('name')} aria-label={t('name')} value={name} onChange={(e) => setName(e.target.value)} minLength={2} required />
         <input
           placeholder={t('mobile')}
+          aria-label={t('mobile')}
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
           inputMode="tel"
           pattern="[0-9+\s-]{10,15}"
         />
-        <input type="email" placeholder={t('email')} value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input type="email" placeholder={t('email')} aria-label={t('email')} value={email} onChange={(e) => setEmail(e.target.value)} />
         <select value={city} onChange={(e) => setCity(e.target.value)} aria-label={t('city')}>
           {(meta.data?.cities || ['Chennai']).map((c) => (
             <option key={c}>{c}</option>
@@ -183,6 +279,7 @@ function Register() {
         <input
           type="password"
           placeholder={t('password')}
+          aria-label={t('password')}
           minLength={8}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -195,7 +292,7 @@ function Register() {
         <p className="danger">{error}</p>
         <Link to="/login">{t('haveAccount')}</Link>
       </form>
-    </div>
+    </AuthLayout>
   );
 }
 
@@ -230,7 +327,13 @@ function Shell({ user }: { user: User }) {
     <div className="app">
       <aside className="sidebar">
         <div className="brand">
-          ◉ Capvio <small>{t('tagline')}</small>
+          <span className="brand-mark">
+            <ShieldCheck size={22} />
+          </span>
+          <span>
+            Capvio
+            <small>{t('portalName')}</small>
+          </span>
         </div>
         <div className="menu">
           {links.map(([id, title, Icon]) => (
@@ -282,6 +385,7 @@ function Shell({ user }: { user: User }) {
           {page === 'analytics' && <Analytics />}
           {page === 'tasks' && <Tasks />}
         </div>
+        <div className="content-foot">{t('footerNote')}</div>
       </main>
     </div>
   );
