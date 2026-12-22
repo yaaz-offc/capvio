@@ -943,7 +943,7 @@ export function Analytics() {
               <XAxis dataKey="name" angle={-25} textAnchor="end" interval={0} height={70} tick={{ fontSize: 10 }} />
               <YAxis allowDecimals={false} />
               <Tooltip />
-              <Bar dataKey="count" fill="#137b87" radius={[5, 5, 0, 0]} />
+              <Bar dataKey="count" fill="#1a7a4e" radius={[5, 5, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

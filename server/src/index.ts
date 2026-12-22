@@ -132,6 +132,37 @@ app.get(
   })
 );
 
+const meUpdateSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  email: z.string().trim().email().max(120).optional().or(z.literal('')),
+  city: z.string().trim().max(60).optional().or(z.literal('')),
+  phone: z.string().trim().optional(),
+});
+
+app.patch(
+  '/api/auth/me',
+  guard(),
+  run(async (req, res) => {
+    const p = meUpdateSchema.parse(req.body);
+    const user = await User.findById(id(req));
+    if (!user) return res.status(404).json({ error: 'Account not found' });
+    if (p.phone !== undefined) {
+      const current = user.phone || '';
+      const next = p.phone ? normalizePhone(p.phone) || p.phone : '';
+      if (next !== current) return res.status(400).json({ error: 'Mobile number cannot be changed after account creation.' });
+    }
+    const email = p.email ? p.email.toLowerCase() : undefined;
+    if (email && email !== (user.email || '')) {
+      if (await User.exists({ email, _id: { $ne: user._id } })) return res.status(409).json({ error: 'Email already registered' });
+    }
+    user.name = p.name;
+    user.email = email;
+    user.city = p.city || undefined;
+    await user.save();
+    res.json({ user: profile(user) });
+  })
+);
+
 // ---- Public complaint tracking ----
 app.get(
   '/api/track/:reference',

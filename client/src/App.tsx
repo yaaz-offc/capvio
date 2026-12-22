@@ -17,6 +17,8 @@ import {
   PhoneCall,
   BadgeCheck,
   ListChecks,
+  UserRound,
+  Save,
 } from 'lucide-react';
 import { api, useMe, useMeta, type User } from './api';
 import { useLang, languages, label, roleKey } from './i18n';
@@ -296,7 +298,70 @@ function Register() {
   );
 }
 
-type PageId = 'overview' | 'report' | 'mine' | 'track' | 'map' | 'notifications' | 'assisted' | 'admin' | 'analytics' | 'tasks';
+type PageId = 'overview' | 'report' | 'mine' | 'track' | 'map' | 'notifications' | 'profile' | 'assisted' | 'admin' | 'analytics' | 'tasks';
+
+function Profile({ user }: { user: User }) {
+  const { t } = useLang();
+  const meta = useMeta();
+  const qc = useQueryClient();
+  const [name, setName] = useState(user.name);
+  const [email, setEmail] = useState(user.email || '');
+  const [city, setCity] = useState(user.city || '');
+  const [error, setError] = useState('');
+  const [saved, setSaved] = useState('');
+  const [busy, setBusy] = useState(false);
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    setSaved('');
+    try {
+      const res = await api.patch('/auth/me', { name, email, city, phone: user.phone || '' });
+      qc.setQueryData(['me'], res.data.user);
+      setSaved(t('profSaved'));
+    } catch (err: any) {
+      setError(err?.response?.data?.error || t('profFail'));
+    } finally {
+      setBusy(false);
+    }
+  }
+  const cities = meta.data?.cities || ['Chennai'];
+  return (
+    <form className="panel form-panel" onSubmit={submit}>
+      <h3>{t('profTitle')}</h3>
+      <p>{t('profSub')}</p>
+      <div className="form-grid">
+        <label>
+          {t('name')}
+          <input value={name} onChange={(e) => setName(e.target.value)} minLength={2} maxLength={80} required />
+        </label>
+        <label>
+          {t('profMobile')}
+          <input value={user.phone || '—'} readOnly disabled aria-readonly="true" />
+        </label>
+        <label>
+          {t('profEmail')}
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        </label>
+        <label>
+          {t('city')}
+          <select value={cities.includes(city) ? city : ''} onChange={(e) => setCity(e.target.value)}>
+            <option value="">—</option>
+            {cities.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <p className="muted">{t('profMobileNote')}</p>
+      <button className="btn" disabled={busy}>
+        <Save size={16} /> {t('profSave')}
+      </button>
+      {saved && <p className="success">{saved}</p>}
+      {error && <p className="danger">{error}</p>}
+    </form>
+  );
+}
 
 function Shell({ user }: { user: User }) {
   const { t } = useLang();
@@ -309,6 +374,7 @@ function Shell({ user }: { user: User }) {
     ['track', t('nav_track'), Search],
     ['map', t('nav_map'), MapPin],
     ['notifications', t('nav_notifications'), Bell],
+    ['profile', t('nav_profile'), UserRound],
     ...(user.role === 'operator' ? ([['assisted', t('nav_assisted'), Users]] as [PageId, string, any][]) : []),
     ...(user.role === 'admin'
       ? ([
@@ -381,6 +447,7 @@ function Shell({ user }: { user: User }) {
           )}
           {page === 'map' && <IssueMap />}
           {page === 'notifications' && <Notifications />}
+          {page === 'profile' && <Profile user={user} />}
           {page === 'admin' && <Admin />}
           {page === 'analytics' && <Analytics />}
           {page === 'tasks' && <Tasks />}
